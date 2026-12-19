@@ -94,18 +94,38 @@
     const esc = String(text)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const lines = esc.split('\n');
-    let out = '', inList = false;
-    const closeList = () => { if (inList) { out += '</ul>'; inList = false; } };
-    for (const raw of lines) {
-      const line = raw.replace(/\s+$/, '');
+    let out = '', listType = null, olCount = 0;
+    const closeList = () => {
+      if (listType) { out += listType === 'ol' ? '</ol>' : '</ul>'; listType = null; }
+    };
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].replace(/\s+$/, '');
+      if (line.trim() === '') {
+        // keep a list open when the next non-blank line is also a list item
+        if (listType) {
+          const next = lines.slice(i + 1).find(l => l.trim() !== '');
+          const stillList = next && /^\s*(?:[-*•]|\d+[.)])\s+/.test(next);
+          if (stillList) continue;
+        }
+        closeList();
+        out += '<div class="md-gap"></div>';
+        continue;
+      }
       const h = line.match(/^\s*#{1,6}\s+(.*)$/);
-      if (h) { closeList(); out += '<div class="md-h">' + mdInline(h[1]) + '</div>'; continue; }
+      if (h) { closeList(); olCount = 0; out += '<div class="md-h">' + mdInline(h[1]) + '</div>'; continue; }
       const ul = line.match(/^\s*[-*•]\s+(.*)$/);
-      if (ul) { if (!inList) { out += '<ul>'; inList = true; } out += '<li>' + mdInline(ul[1]) + '</li>'; continue; }
+      if (ul) {
+        if (listType !== 'ul') { closeList(); out += '<ul>'; listType = 'ul'; }
+        out += '<li>' + mdInline(ul[1]) + '</li>'; continue;
+      }
       const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
-      if (ol) { if (!inList) { out += '<ul class="md-ol">'; inList = true; } out += '<li>' + mdInline(ol[1]) + '</li>'; continue; }
+      if (ol) {
+        if (listType !== 'ol') { closeList(); out += '<ol start="' + (olCount + 1) + '">'; listType = 'ol'; }
+        olCount++;
+        out += '<li>' + mdInline(ol[1]) + '</li>'; continue;
+      }
       closeList();
-      out += line.trim() === '' ? '<div class="md-gap"></div>' : '<div>' + mdInline(line) + '</div>';
+      out += '<div>' + mdInline(line) + '</div>';
     }
     closeList();
     return out;
