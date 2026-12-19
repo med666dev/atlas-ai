@@ -1,0 +1,24 @@
+name: Garder le site éveillé
+
+# Render met le service gratuit en veille après 15 minutes sans trafic.
+# Ce ping toutes les 5 minutes évite l'attente de 40-50 secondes du premier visiteur.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Réveiller le site
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 90 https://atlas-ai-ck7k.onrender.com/)
+          echo "réponse : $code"
+          case "$code" in
+            2*|3*) exit 0 ;;
+            *) echo "le site n'a pas répondu correctement"; exit 1 ;;
+          esac
