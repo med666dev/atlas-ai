@@ -40,6 +40,10 @@ Important : `.env` ne doit JAMAIS être sur GitHub. Seul `.env.example` y va.
 
 ## À savoir
 
+- Chaque visiteur peut coller sa propre clé Gemini dans le panneau de chat
+  (bouton en forme de clé). Elle reste dans son navigateur et ne touche pas
+  ton quota. Sans clé personnelle, le site utilise celle du serveur.
+
 - Le plan gratuit de Render met le site en veille après 15 min sans visite.
   La première visite après une veille met ~30 secondes à répondre. C'est normal.
 - Si tu changes le nom du site, modifie `BRAND` dans `agents.js` : tout se met à jour.

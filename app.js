@@ -46,6 +46,23 @@
   let history = [];
   let busy = false;
 
+  const KEY_STORE = 'atlas_api_key';
+  const getKey = () => { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } };
+  const setKey = k => { try { k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); } catch (e) {} };
+
+  const keybar = $('#keybar'), keyInput = $('#keyInput'), keyStatus = $('#keyStatus');
+  $('#keyBtn').addEventListener('click', () => {
+    keybar.hidden = !keybar.hidden;
+    if (!keybar.hidden) { keyInput.value = getKey(); keyInput.focus(); }
+  });
+  $('#keySave').addEventListener('click', () => {
+    const v = keyInput.value.trim();
+    setKey(v);
+    keyStatus.textContent = v ? 'Clé enregistrée sur cet appareil.' : 'Clé supprimée.';
+    if (v) setTimeout(() => { keybar.hidden = true; }, 900);
+  });
+  if (getKey()) keyStatus.textContent = 'Une clé est déjà enregistrée sur cet appareil.';
+
   function openAgent(a) {
     current = a; history = []; busy = false;
     $('#panelTitle').textContent = a.name;
@@ -125,15 +142,17 @@
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ agentId: current.id, messages: history })
+        body: JSON.stringify({ agentId: current.id, messages: history, apiKey: getKey() || undefined })
       });
       const data = await res.json().catch(() => ({}));
       typing.remove();
 
       if (!res.ok) {
         if (data.error === 'NO_KEY') {
-          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Ajoute-la dans la variable d\'environnement OPENAI_API_KEY du serveur, puis recharge la page.');
+          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Clique sur la clé en haut à droite et colle la tienne — elle reste dans ton navigateur.');
           foot.textContent = 'Sans clé API, les agents ne peuvent pas générer de réponse.';
+          keybar.hidden = false;
+          keyInput.focus();
         } else {
           addMsg('sys', 'Erreur : ' + (data.error || ('HTTP ' + res.status)));
         }

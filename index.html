@@ -109,10 +109,25 @@
           <p id="panelTag">Spécialité</p>
         </div>
       </div>
-      <button class="icon-btn" data-close aria-label="Fermer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+      <div class="panel-tools">
+        <button class="icon-btn key-btn" id="keyBtn" type="button" title="Ma clé API" aria-label="Ma clé API">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></svg>
+        </button>
+        <button class="icon-btn" data-close aria-label="Fermer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
     </header>
+
+    <div class="keybar" id="keybar" hidden>
+      <p class="keybar-title">Ta clé API Gemini</p>
+      <p class="keybar-note">Elle reste dans ton navigateur, sur cet appareil. Crée-en une gratuitement sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+      <div class="keybar-row">
+        <input type="password" id="keyInput" placeholder="AIza..." autocomplete="off" spellcheck="false">
+        <button class="keybar-save" id="keySave" type="button">Enregistrer</button>
+      </div>
+      <p class="keybar-status" id="keyStatus"></p>
+    </div>
     <div class="messages" id="messages"></div>
     <form class="composer" id="composer">
       <textarea id="input" rows="1" placeholder="Décris ce que tu veux…" aria-label="Message"></textarea>

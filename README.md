@@ -16,6 +16,10 @@ Ouvre http://localhost:3000
 Sans clé API, le site s'affiche normalement mais les agents répondent
 « il faut une clé API ». C'est voulu : rien ne casse, rien ne fuit.
 
+Chaque visiteur peut aussi coller sa propre clé Gemini dans le panneau de chat
+(bouton en forme de clé, en haut à droite). Elle reste dans son navigateur
+(localStorage) et n'est envoyée qu'au serveur du site.
+
 ## 2. Trouver une clé sans payer
 
 Trois options ont un vrai palier gratuit, sans carte bancaire.
