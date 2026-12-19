@@ -90,10 +90,10 @@ async function handleChat(req, res) {
       const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'inconnu';
       const used = usage.byIp.get(ip) || 0;
       if (used >= LIMIT_VISITOR) {
-        return sendJson(res, 429, { error: 'LIMIT', message: 'Tu as utilise tes ' + LIMIT_VISITOR + ' messages gratuits pour aujourd\'hui. Reviens demain, ou mets ta propre cle (bouton en haut a droite) pour continuer tout de suite.' });
+        return sendJson(res, 429, { error: 'LIMIT', message: 'Tu as utilisé tes ' + LIMIT_VISITOR + ' messages gratuits pour aujourd\'hui. Reviens demain, ou mets ta propre clé (bouton en haut à droite) pour continuer tout de suite.' });
       }
       if (usage.global >= LIMIT_GLOBAL) {
-        return sendJson(res, 429, { error: 'LIMIT', message: 'Le site a atteint sa limite gratuite pour aujourd\'hui. Reviens demain, ou mets ta propre cle (bouton en haut a droite) pour continuer tout de suite.' });
+        return sendJson(res, 429, { error: 'LIMIT', message: 'Le site a atteint sa limite gratuite pour aujourd\'hui. Reviens demain, ou mets ta propre clé (bouton en haut à droite) pour continuer tout de suite.' });
       }
       usage.byIp.set(ip, used + 1);
       usage.global += 1;
