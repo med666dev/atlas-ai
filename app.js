@@ -58,7 +58,7 @@
   $('#keySave').addEventListener('click', () => {
     const v = keyInput.value.trim();
     setKey(v);
-    keyStatus.textContent = v ? 'Clé enregistrée sur cet appareil.' : 'Clé supprimée.';
+    keyStatus.textContent = v ? 'Clé enregistrée dans ce navigateur. Elle est envoyée au serveur du site pour faire la requête.' : 'Clé supprimée.';
     if (v) setTimeout(() => { keybar.hidden = true; }, 900);
   });
   if (getKey()) keyStatus.textContent = 'Une clé est déjà enregistrée sur cet appareil.';
@@ -169,7 +169,7 @@
 
       if (!res.ok) {
         if (data.error === 'NO_KEY') {
-          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Clique sur la clé en haut à droite et colle la tienne — elle reste dans ton navigateur.');
+          addMsg('sys', 'Cet agent a besoin de ta propre clé API pour répondre. Clique sur la clé en haut à droite et colle la tienne : elle est gardée dans ton navigateur et envoyée au serveur du site pour faire la requête.');
           foot.textContent = 'Sans clé API, les agents ne peuvent pas générer de réponse.';
           keybar.hidden = false;
           keyInput.focus();

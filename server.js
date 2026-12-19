@@ -71,8 +71,8 @@ async function handleChat(req, res) {
     const history = Array.isArray(payload.messages) ? payload.messages.slice(-20) : [];
     if (!history.length) return sendJson(res, 400, { error: 'Message vide' });
 
-    const bodyKey = typeof payload.apiKey === 'string' ? payload.apiKey.trim() : '';
-    const key = bodyKey || KEY;
+    // Chaque visiteur doit apporter sa propre cle : aucune cle de secours cote serveur.
+    const key = typeof payload.apiKey === 'string' ? payload.apiKey.trim() : '';
     if (!key) return sendJson(res, 503, { error: 'NO_KEY' });
 
     const messages = [{ role: 'system', content: agent.system }].concat(
