@@ -71,7 +71,7 @@ async function handleChat(req, res) {
     const history = Array.isArray(payload.messages) ? payload.messages.slice(-20) : [];
     if (!history.length) return sendJson(res, 400, { error: 'Message vide' });
 
-    if (!KEY) return sendJson(res, 200, { error: 'NO_KEY' });
+    if (!KEY) return sendJson(res, 503, { error: 'NO_KEY' });
 
     const messages = [{ role: 'system', content: agent.system }].concat(
       history.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 8000) }))
