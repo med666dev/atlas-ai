@@ -168,9 +168,14 @@
       typing.remove();
 
       if (!res.ok) {
-        if (data.error === 'NO_KEY') {
-          addMsg('sys', 'Cet agent a besoin de ta propre clé API pour répondre. Clique sur la clé en haut à droite et colle la tienne : elle est gardée dans ton navigateur et envoyée au serveur du site pour faire la requête.');
-          foot.textContent = 'Sans clé API, les agents ne peuvent pas générer de réponse.';
+        if (data.error === 'LIMIT') {
+          addMsg('sys', data.message || 'Limite gratuite atteinte pour aujourd\'hui. Reviens demain, ou mets ta propre clé.');
+          foot.textContent = 'Limite gratuite atteinte : ta propre clé enlève la limite.';
+          keybar.hidden = false;
+          keyInput.focus();
+        } else if (data.error === 'NO_KEY') {
+          addMsg('sys', 'Le site n\'a pas de clé côté serveur pour le moment. Clique sur la clé en haut à droite et colle la tienne : elle est gardée dans ton navigateur et envoyée au serveur du site pour faire la requête.');
+          foot.textContent = 'Sans clé, les agents ne peuvent pas générer de réponse.';
           keybar.hidden = false;
           keyInput.focus();
         } else {

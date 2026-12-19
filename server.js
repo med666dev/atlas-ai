@@ -25,6 +25,11 @@ const KEY = process.env.OPENAI_API_KEY || process.env.LLM_API_KEY || '';
 const BASE = process.env.LLM_BASE_URL || 'https://api.openai.com/v1';
 const MODEL = process.env.LLM_MODEL || 'gpt-4o-mini';
 
+// Limites quotidiennes anti-quota (modifiables par variables d'environnement).
+const LIMIT_VISITOR = Number(process.env.LIMIT_VISITOR || 30);
+const LIMIT_GLOBAL = Number(process.env.LIMIT_GLOBAL || 200);
+const usage = { day: '', byIp: new Map(), global: 0 };
+
 const agents = {};
 try {
   const src = fs.readFileSync(path.join(__dirname, 'agents.js'), 'utf8');
@@ -71,9 +76,28 @@ async function handleChat(req, res) {
     const history = Array.isArray(payload.messages) ? payload.messages.slice(-20) : [];
     if (!history.length) return sendJson(res, 400, { error: 'Message vide' });
 
-    // Chaque visiteur doit apporter sa propre cle : aucune cle de secours cote serveur.
-    const key = typeof payload.apiKey === 'string' ? payload.apiKey.trim() : '';
+    // Cle du visiteur si son navigateur en envoie une, sinon cle du serveur.
+    const bodyKey = typeof payload.apiKey === 'string' ? payload.apiKey.trim() : '';
+    const key = bodyKey || KEY;
     if (!key) return sendJson(res, 503, { error: 'NO_KEY' });
+
+    // Limites quotidiennes (compteurs en memoire, remis a zero a minuit heure du serveur).
+    // Une cle personnelle n'est pas limitee ; seule la cle du serveur est comptee.
+    if (!bodyKey) {
+      const now = new Date();
+      const day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+      if (usage.day !== day) { usage.day = day; usage.byIp = new Map(); usage.global = 0; }
+      const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'inconnu';
+      const used = usage.byIp.get(ip) || 0;
+      if (used >= LIMIT_VISITOR) {
+        return sendJson(res, 429, { error: 'LIMIT', message: 'Tu as utilise tes ' + LIMIT_VISITOR + ' messages gratuits pour aujourd\'hui. Reviens demain, ou mets ta propre cle (bouton en haut a droite) pour continuer tout de suite.' });
+      }
+      if (usage.global >= LIMIT_GLOBAL) {
+        return sendJson(res, 429, { error: 'LIMIT', message: 'Le site a atteint sa limite gratuite pour aujourd\'hui. Reviens demain, ou mets ta propre cle (bouton en haut a droite) pour continuer tout de suite.' });
+      }
+      usage.byIp.set(ip, used + 1);
+      usage.global += 1;
+    }
 
     const messages = [{ role: 'system', content: agent.system }].concat(
       history.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 8000) }))
