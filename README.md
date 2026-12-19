@@ -27,7 +27,7 @@ Dans `.env`, tu changes `LLM_BASE_URL` et `LLM_MODEL` en même temps que la clé
 ```
 OPENAI_API_KEY=ta_cle_google
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_MODEL=gemini-2.0-flash
+LLM_MODEL=gemini-3.8-flash
 ```
 
 ### Groq — très rapide, palier gratuit
