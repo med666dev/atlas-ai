@@ -132,7 +132,7 @@
 
       if (!res.ok) {
         if (data.error === 'NO_KEY') {
-          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Ajoute-la dans la variable d'environnement OPENAI_API_KEY du serveur, puis recharge la page.');
+          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Ajoute-la dans la variable d\'environnement OPENAI_API_KEY du serveur, puis recharge la page.');
           foot.textContent = 'Sans clé API, les agents ne peuvent pas générer de réponse.';
         } else {
           addMsg('sys', 'Erreur : ' + (data.error || ('HTTP ' + res.status)));
