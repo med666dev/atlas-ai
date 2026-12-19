@@ -132,11 +132,13 @@
   }
 
   function copyText(t) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(t).catch(() => fallbackCopy(t));
-    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).catch(() => fallbackCopy(t));
+        return;
+      }
+    } catch (e) {}
     fallbackCopy(t);
-    return Promise.resolve();
   }
   function fallbackCopy(t) {
     const ta = document.createElement('textarea');
@@ -158,12 +160,10 @@
       btn.setAttribute('aria-label', 'Copier la réponse');
       btn.textContent = 'Copier';
       btn.addEventListener('click', () => {
-        const plain = body.innerText.trim();
-        copyText(plain).then(() => {
-          btn.textContent = 'Copié';
-          btn.classList.add('copied');
-          setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 1500);
-        });
+        copyText(body.innerText.trim());
+        btn.textContent = 'Copié';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 1500);
       });
       m.appendChild(btn);
     } else {
