@@ -318,3 +318,7 @@ p{margin:0}
   .keybar-row{gap:8px}
   .keybar-row input{font-size:15px}
 }
+
+/* les ancres ne doivent pas passer sous l'entete fixe */
+#agents,#how,#essayer{scroll-margin-top:84px}
+@media (min-width:721px){#agents,#how,#essayer{scroll-margin-top:76px}}
