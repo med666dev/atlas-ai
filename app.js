@@ -131,9 +131,44 @@
     return out;
   }
 
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t).catch(() => fallbackCopy(t));
+    }
+    fallbackCopy(t);
+    return Promise.resolve();
+  }
+  function fallbackCopy(t) {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
   function addMsg(role, text) {
     const m = el('div', 'msg ' + role);
-    if (role === 'bot') m.innerHTML = mdToHtml(text); else m.textContent = text;
+    if (role === 'bot') {
+      const body = el('div', 'msg-body');
+      body.innerHTML = mdToHtml(text);
+      m.appendChild(body);
+      const btn = el('button', 'copy-btn');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Copier la réponse');
+      btn.textContent = 'Copier';
+      btn.addEventListener('click', () => {
+        const plain = body.innerText.trim();
+        copyText(plain).then(() => {
+          btn.textContent = 'Copié';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 1500);
+        });
+      });
+      m.appendChild(btn);
+    } else {
+      m.textContent = text;
+    }
     messages.appendChild(m);
     messages.scrollTop = messages.scrollHeight;
     return m;
