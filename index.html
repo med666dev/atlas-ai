@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS AI — Dix agents, dix specialites</title>
+<meta name="description" content="Dix agents IA specialises : montage, musique, design, ecriture, croissance, code, traduction, business, publicite, organisation.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 4 13h6l-1 9 8-11h-6l1-9Z"/>
+      </svg>
+    </span>
+    <span class="brandname" data-brand>ATLAS AI</span>
+  </a>
+  <nav class="nav">
+    <a href="#agents">Agents</a>
+    <a href="#how">Comment ça marche</a>
+    <a class="nav-cta" href="#agents">Commencer</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <p class="eyebrow">Studio d'agents IA</p>
+    <h1>Dix agents.<br><span class="grad">Dix spécialités.</span></h1>
+    <p class="lede" data-tagline>Chaque tache a son expert. Choisis l'agent, décris ce que tu veux, repars avec un résultat.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#agents">Voir les agents</a>
+      <a class="btn ghost" href="#how">Comment ça marche</a>
+    </div>
+    <ul class="hero-stats">
+      <li><strong>10</strong><span>agents spécialisés</span></li>
+      <li><strong>24/7</strong><span>disponibles</span></li>
+      <li><strong>1</strong><span>seul endroit</span></li>
+    </ul>
+  </section>
+
+  <section id="agents" class="section">
+    <div class="section-head">
+      <h2>Les agents</h2>
+      <p>Choisis une specialite. Chaque agent connaît son domaine et te répond dedans.</p>
+    </div>
+    <div class="grid" id="agentGrid"></div>
+  </section>
+
+  <section id="how" class="section">
+    <div class="section-head">
+      <h2>Comment ça marche</h2>
+      <p>Trois étapes, pas de configuration compliquée.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-n">1</span>
+        <h3>Choisis l'agent</h3>
+        <p>Montage, musique, design, code, business. Un agent par metier, pas un couteau suisse.</p>
+      </li>
+      <li>
+        <span class="step-n">2</span>
+        <h3>Décris la tâche</h3>
+        <p>Une phrase suffit. Plus tu donnes de contexte, plus la réponse est précise.</p>
+      </li>
+      <li>
+        <span class="step-n">3</span>
+        <h3>Récupère le résultat</h3>
+        <p>Texte, plan, script, code, strategie. Tu gardes ce qui marche et tu continues.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section cta-band">
+    <div>
+      <h2>Prêt à essayer ?</h2>
+      <p>Ouvre un agent et pose ta première question.</p>
+    </div>
+    <a class="btn primary" href="#agents">Ouvrir un agent</a>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="foot-left">
+    <span class="mark small" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 4 13h6l-1 9 8-11h-6l1-9Z"/>
+      </svg>
+    </span>
+    <span data-brand>ATLAS AI</span>
+  </div>
+  <p class="foot-note">Propulsé par un modèle de langage. Vérifie toujours les résultats avant de les publier.</p>
+</footer>
+
+<!-- Chat drawer -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-backdrop" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <header class="panel-head">
+      <div class="panel-id">
+        <span class="dot" id="panelDot"></span>
+        <div>
+          <h3 id="panelTitle">Agent</h3>
+          <p id="panelTag">Spécialité</p>
+        </div>
+      </div>
+      <button class="icon-btn" data-close aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="messages" id="messages"></div>
+    <form class="composer" id="composer">
+      <textarea id="input" rows="1" placeholder="Décris ce que tu veux…" aria-label="Message"></textarea>
+      <button class="send" type="submit" aria-label="Envoyer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <p class="panel-foot" id="panelFoot"></p>
+  </aside>
+</div>
+
+<script src="agents.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

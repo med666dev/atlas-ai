@@ -1,0 +1,124 @@
+(function () {
+  const S = window.SITE;
+  const ICONS = {
+    film:'<path d="M4 5h16v14H4z"/><path d="M4 9h16M4 15h16M8 5v14M16 5v14"/>',
+    music:'<circle cx="8" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M11 17V6l10-2v11"/>',
+    palette:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9.5" cy="15" r="1.3"/>',
+    pen:'<path d="M15 4l5 5-9.5 9.5L5 20l1.5-5.5L15 4Z"/>',
+    share:'<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.4 10.8 15.6 7.2M8.4 13.2l7.2 3.6"/>',
+    code:'<path d="M8.5 8 4 12l4.5 4M15.5 8 20 12l-4.5 4M13.5 5l-3 14"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/>',
+    chart:'<path d="M4 20V4M4 20h16"/><path d="M8 17v-5M12.5 17V8M17 17v-8"/>',
+    target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.2 6.2l2.8 2.8M15 15l2.8 2.8M17.8 6.2 15 9M9 15l-2.8 2.8"/>'
+  };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+
+  document.querySelectorAll('[data-brand]').forEach(n => n.textContent = S.BRAND);
+  document.querySelectorAll('[data-tagline]').forEach(n => n.textContent = S.TAGLINE);
+  document.title = S.BRAND + ' — Dix agents, dix specialites';
+
+  const grid = $('#agentGrid');
+  S.AGENTS.forEach(a => {
+    const card = el('button', 'card');
+    card.type = 'button';
+    card.style.setProperty('--c', a.color);
+    card.innerHTML =
+      '<div class="card-top">' +
+        '<span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[a.icon] || ICONS.spark) + '</svg></span>' +
+        '<span class="card-tag">' + a.tag + '</span>' +
+      '</div>' +
+      '<h3>' + a.name + '</h3>' +
+      '<p>' + a.short + '</p>' +
+      '<span class="card-go">Ouvrir l\'agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>';
+    card.addEventListener('click', () => openAgent(a));
+    grid.appendChild(card);
+  });
+
+  const drawer = $('#drawer');
+  const panel = $('.panel', drawer);
+  const messages = $('#messages');
+  const input = $('#input');
+  const form = $('#composer');
+  const foot = $('#panelFoot');
+  let current = null;
+  let history = [];
+  let busy = false;
+
+  function openAgent(a) {
+    current = a; history = []; busy = false;
+    $('#panelTitle').textContent = a.name;
+    $('#panelTag').textContent = a.tag;
+    panel.style.setProperty('--c', a.color);
+    $('#panelDot').style.background = a.color;
+    messages.innerHTML = '';
+    addMsg('bot', a.short + '\n\nDis-moi ce dont tu as besoin et je m\'en occupe.');
+    foot.textContent = '';
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => input.focus(), 240);
+  }
+  function closeDrawer() {
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  drawer.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+  function addMsg(role, text) {
+    const m = el('div', 'msg ' + role);
+    m.textContent = text;
+    messages.appendChild(m);
+    messages.scrollTop = messages.scrollHeight;
+    return m;
+  }
+
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy || !current) return;
+    busy = true;
+    input.value = ''; input.style.height = 'auto';
+    addMsg('user', text);
+    history.push({ role: 'user', content: text });
+    const typing = addMsg('bot typing', '...');
+    foot.textContent = '';
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agentId: current.id, messages: history })
+      });
+      const data = await res.json().catch(() => ({}));
+      typing.remove();
+
+      if (!res.ok) {
+        if (data.error === 'NO_KEY') {
+          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Ajoute-la dans le fichier .env du serveur (voir README) puis recharge la page.');
+          foot.textContent = 'Sans clé API, les agents ne peuvent pas générer de réponse.';
+        } else {
+          addMsg('sys', 'Erreur : ' + (data.error || ('HTTP ' + res.status)));
+        }
+        busy = false;
+        return;
+      }
+      const reply = (data.reply || '').trim() || '(réponse vide)';
+      addMsg('bot', reply);
+      history.push({ role: 'assistant', content: reply });
+    } catch (err) {
+      typing.remove();
+      addMsg('sys', 'Connexion impossible. Le serveur tourne-t-il ? (node server.js)');
+    }
+    busy = false;
+  });
+})();
