@@ -257,3 +257,14 @@ p{margin:0}
   .cta-band{padding:30px}
   .footer{padding:28px 18px 48px}
 }
+
+/* ---------- markdown inside bot messages ---------- */
+.msg.bot .md-h{font-weight:650;font-size:14.5px;margin:10px 0 4px;color:#fff}
+.msg.bot .md-h:first-child{margin-top:0}
+.msg.bot .md-gap{height:8px}
+.msg.bot ul{margin:6px 0 6px;padding-left:18px}
+.msg.bot li{margin:3px 0}
+.msg.bot ul.md-ol{list-style:decimal}
+.msg.bot strong{font-weight:650;color:#fff}
+.msg.bot em{font-style:italic;color:#cfd6e6}
+.msg.bot code{background:rgba(255,255,255,.08);border-radius:5px;padding:1px 5px;font-size:13px}

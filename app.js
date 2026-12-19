@@ -66,9 +66,37 @@
   drawer.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeDrawer));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
+
+  function mdInline(s) {
+    return s
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function mdToHtml(text) {
+    const esc = String(text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const lines = esc.split('\n');
+    let out = '', inList = false;
+    const closeList = () => { if (inList) { out += '</ul>'; inList = false; } };
+    for (const raw of lines) {
+      const line = raw.replace(/\s+$/, '');
+      const h = line.match(/^\s*#{1,6}\s+(.*)$/);
+      if (h) { closeList(); out += '<div class="md-h">' + mdInline(h[1]) + '</div>'; continue; }
+      const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+      if (ul) { if (!inList) { out += '<ul>'; inList = true; } out += '<li>' + mdInline(ul[1]) + '</li>'; continue; }
+      const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      if (ol) { if (!inList) { out += '<ul class="md-ol">'; inList = true; } out += '<li>' + mdInline(ol[1]) + '</li>'; continue; }
+      closeList();
+      out += line.trim() === '' ? '<div class="md-gap"></div>' : '<div>' + mdInline(line) + '</div>';
+    }
+    closeList();
+    return out;
+  }
+
   function addMsg(role, text) {
     const m = el('div', 'msg ' + role);
-    m.textContent = text;
+    if (role === 'bot') m.innerHTML = mdToHtml(text); else m.textContent = text;
     messages.appendChild(m);
     messages.scrollTop = messages.scrollHeight;
     return m;
@@ -104,7 +132,7 @@
 
       if (!res.ok) {
         if (data.error === 'NO_KEY') {
-          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Ajoute-la dans la variable d\'environnement OPENAI_API_KEY du serveur, puis recharge la page.');
+          addMsg('sys', 'Cet agent a besoin d\'une clé API pour répondre. Ajoute-la dans la variable d'environnement OPENAI_API_KEY du serveur, puis recharge la page.');
           foot.textContent = 'Sans clé API, les agents ne peuvent pas générer de réponse.';
         } else {
           addMsg('sys', 'Erreur : ' + (data.error || ('HTTP ' + res.status)));
