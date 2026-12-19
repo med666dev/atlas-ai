@@ -87,15 +87,16 @@ async function handleChat(req, res) {
       const now = new Date();
       const day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
       if (usage.day !== day) { usage.day = day; usage.byIp = new Map(); usage.global = 0; }
-      const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'inconnu';
-      const used = usage.byIp.get(ip) || 0;
-      if (used >= LIMIT_VISITOR) {
+      // Sans IP identifiable, on ne compte que la limite globale : jamais de seau commun.
+      const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const used = ip ? (usage.byIp.get(ip) || 0) : 0;
+      if (ip && used >= LIMIT_VISITOR) {
         return sendJson(res, 429, { error: 'LIMIT', message: 'Tu as utilisé tes ' + LIMIT_VISITOR + ' messages gratuits pour aujourd\'hui. Reviens demain, ou mets ta propre clé (bouton en haut à droite) pour continuer tout de suite.' });
       }
       if (usage.global >= LIMIT_GLOBAL) {
         return sendJson(res, 429, { error: 'LIMIT', message: 'Le site a atteint sa limite gratuite pour aujourd\'hui. Reviens demain, ou mets ta propre clé (bouton en haut à droite) pour continuer tout de suite.' });
       }
-      usage.byIp.set(ip, used + 1);
+      if (ip) usage.byIp.set(ip, used + 1);
       usage.global += 1;
     }
 
