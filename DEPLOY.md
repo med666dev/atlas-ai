@@ -34,7 +34,7 @@ Important : `.env` ne doit JAMAIS être sur GitHub. Seul `.env.example` y va.
 4. Dans **Environment Variables**, ajoute :
    - `OPENAI_API_KEY` = ta clé Google
    - `LLM_BASE_URL` = `https://generativelanguage.googleapis.com/v1beta/openai/`
-   - `LLM_MODEL` = `gemini-3.8-flash`
+   - `LLM_MODEL` = `gemini-3.5-flash-lite`
 5. **Create Web Service**. Attends 2–3 minutes.
 6. Tu obtiens une adresse du type `https://atlas-ai-xxxx.onrender.com` — c'est ton site.
 
