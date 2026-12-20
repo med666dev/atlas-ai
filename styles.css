@@ -304,6 +304,26 @@ p{margin:0}
 @keyframes copyfade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
 .msg.bot .msg-body{display:block}
 
+/* ---------- ecouter / telecharger une reponse ---------- */
+.msg-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.msg-actions .copy-btn{margin-top:0;display:inline-flex;align-items:center;min-height:30px;padding:4px 10px}
+.act-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;border-radius:8px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);
+  font:inherit;font-size:12px;line-height:1.6;
+  transition:color .15s,background .15s,border-color .15s;
+}
+.act-btn svg{width:14px;height:14px;flex:0 0 auto}
+.act-btn:hover:not(:disabled){color:var(--txt);background:rgba(255,255,255,.09)}
+.act-btn.on{color:#fff;border-color:rgba(124,92,255,.55);background:rgba(124,92,255,.18)}
+.act-btn:disabled{cursor:default;opacity:.75}
+.act-btn.loading{cursor:progress}
+.act-dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.4;animation:actpulse 1s ease-in-out infinite}
+@keyframes actpulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.act-note{margin-top:8px;font-size:12px;line-height:1.5;color:#e6b566}
+@media (prefers-reduced-motion:reduce){.act-dot{animation:none}}
+@media (max-width:720px){.act-btn{min-height:34px;font-size:12.5px}}
+
 /* ---------- telephone ---------- */
 @media (max-width:720px){
   .panel{width:100%;border-left:none}
