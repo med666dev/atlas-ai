@@ -35,6 +35,9 @@ Important : `.env` ne doit JAMAIS être sur GitHub. Seul `.env.example` y va.
    - `OPENAI_API_KEY` = ta clé Google
    - `LLM_BASE_URL` = `https://generativelanguage.googleapis.com/v1beta/openai/`
    - `LLM_MODEL` = `gemini-3.5-flash-lite`
+   - (audio, optionnel) `TTS_MODEL` = `gemini-3.8-flash-tts`, `TTS_VOICE` = `Kore`
+     (voir https://ai.google.dev/gemini-api/docs/speech-generation pour les voix
+     et le nom du modèle TTS du moment)
 5. **Create Web Service**. Attends 2–3 minutes.
 6. Tu obtiens une adresse du type `https://atlas-ai-xxxx.onrender.com` — c'est ton site.
 
@@ -48,6 +51,10 @@ Important : `.env` ne doit JAMAIS être sur GitHub. Seul `.env.example` y va.
   La première visite après une veille met ~30 secondes à répondre. C'est normal.
 - Si tu changes le nom du site, modifie `BRAND` dans `agents.js` : tout se met à jour.
 - Pour changer un agent (son comportement), modifie son champ `system` dans `agents.js`.
+- Chaque réponse a un bouton **Écouter** (lecture / stop) et un bouton
+  **Télécharger** le fichier audio (WAV). L'audio passe par `/api/tts`, qui
+  utilise la même clé et compte dans la même limite que le texte. Si l'audio
+  échoue, la réponse reste lisible et un petit message s'affiche.
 - Si un modèle renvoie une erreur, le nom a peut-être changé : prends le nom
   exact du modèle gratuit du moment sur le site du fournisseur, et change
   seulement `LLM_MODEL` dans Render.
