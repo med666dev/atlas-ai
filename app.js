@@ -240,9 +240,10 @@
         dlName = isMp3 ? 'atlas-reply.mp3' : 'atlas-reply.wav';
         dl.querySelector('span').textContent = isMp3 ? 'MP3' : 'WAV';
         if (res.headers.get('X-TTS-Truncated') === '1') say('Audio : le début de la réponse seulement (réponse longue).');
-        audio = new Audio(audioUrl);
+        if (!audio) audio = new Audio();
         audio.addEventListener('ended', () => { state = 'idle'; paint(); activeReset = null; });
         audio.addEventListener('error', () => { state = 'idle'; paint(); say('Lecture impossible sur cet appareil.'); });
+        audio.src = audioUrl;
         return audioUrl;
       }
 
@@ -250,12 +251,24 @@
         if (state === 'loading') return;
         if (state === 'playing') { if (audio) audio.pause(); state = 'idle'; paint(); activeReset = null; return; }
         if (activeReset) { activeReset(); activeReset = null; }
+        // Sur iPhone, un son ne peut demarrer que dans le geste de l'utilisateur :
+        // on cree l'element et on le lance tout de suite, avant la requete reseau.
+        if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
+        try { audio.play().catch(() => {}); } catch (e) {}
         state = 'loading'; paint();
         try {
           const u = await ensureAudio();
           if (!u) { state = 'idle'; paint(); return; }
           audio.currentTime = 0;
-          await audio.play();
+          const res = await Promise.race([
+            audio.play().then(() => 'ok').catch(() => 'blocked'),
+            new Promise(r => setTimeout(() => r('lent'), 5000))
+          ]);
+          if (res === 'blocked') {
+            state = 'idle'; paint();
+            say('Le navigateur a bloqué la lecture. Touche encore une fois.');
+            return;
+          }
           state = 'playing'; paint();
           activeReset = () => { try { if (audio) audio.pause(); } catch (e) {} state = 'idle'; paint(); };
         } catch (e) {
