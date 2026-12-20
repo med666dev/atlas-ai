@@ -64,6 +64,7 @@
   if (getKey()) keyStatus.textContent = 'Une clé est déjà enregistrée sur cet appareil.';
 
   function openAgent(a) {
+    stopAllAudio();
     current = a; history = []; busy = false;
     $('#panelTitle').textContent = a.name;
     $('#panelTag').textContent = a.tag;
@@ -149,12 +150,24 @@
     ta.remove();
   }
 
+  const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4 3.5v-11L7 10H4Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+  const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+  const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8.5 10.5 12 14l3.5-3.5M5 19h14"/></svg>';
+
+  let activeReset = null;       // remet a l'arret la reponse en cours de lecture
+  const objectUrls = [];        // blobs audio a liberer quand on change d'agent
+  function stopAllAudio() {
+    if (activeReset) { activeReset(); activeReset = null; }
+    while (objectUrls.length) { try { URL.revokeObjectURL(objectUrls.pop()); } catch (e) {} }
+  }
+
   function addMsg(role, text) {
     const m = el('div', 'msg ' + role);
     if (role === 'bot') {
       const body = el('div', 'msg-body');
       body.innerHTML = mdToHtml(text);
       m.appendChild(body);
+      const actions = el('div', 'msg-actions');
       const btn = el('button', 'copy-btn');
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Copier la réponse');
@@ -165,7 +178,107 @@
         btn.classList.add('copied');
         setTimeout(() => { btn.textContent = 'Copier'; btn.classList.remove('copied'); }, 1500);
       });
-      m.appendChild(btn);
+      actions.appendChild(btn);
+
+      // --- ecouter / telecharger la reponse ---
+      const speak = el('button', 'act-btn');
+      speak.type = 'button';
+      speak.setAttribute('aria-label', 'Écouter la réponse');
+      speak.innerHTML = ICON_SPEAK + '<span>Écouter</span>';
+
+      const dl = el('button', 'act-btn');
+      dl.type = 'button';
+      dl.setAttribute('aria-label', "Télécharger l'audio de la réponse");
+      dl.innerHTML = ICON_DOWN + '<span>Télécharger</span>';
+
+      const note = el('p', 'act-note');
+      note.hidden = true;
+
+      actions.appendChild(speak);
+      actions.appendChild(dl);
+      m.appendChild(actions);
+      m.appendChild(note);
+
+      let audio = null, audioUrl = '', dlName = 'atlas-reply.wav', state = 'idle';
+
+      function paint() {
+        speak.disabled = state === 'loading';
+        speak.classList.toggle('on', state === 'playing');
+        speak.classList.toggle('loading', state === 'loading');
+        if (state === 'loading') speak.innerHTML = '<span class="act-dot" aria-hidden="true"></span><span>…</span>';
+        else if (state === 'playing') speak.innerHTML = ICON_STOP + '<span>Stop</span>';
+        else speak.innerHTML = ICON_SPEAK + '<span>Écouter</span>';
+      }
+      function say(msg) { note.textContent = msg; note.hidden = false; }
+
+      async function ensureAudio() {
+        if (audioUrl) return audioUrl;
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: body.innerText.trim(), agentId: current ? current.id : undefined, apiKey: getKey() || undefined })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data.error === 'LIMIT') {
+            say(data.message || "Limite gratuite atteinte pour aujourd'hui.");
+            foot.textContent = 'Limite gratuite atteinte : ta propre clé enlève la limite.';
+            keybar.hidden = false; keyInput.focus();
+          } else if (data.error === 'NO_KEY') {
+            say("Le site n'a pas de clé audio côté serveur. Mets ta clé en haut à droite.");
+            keybar.hidden = false; keyInput.focus();
+          } else {
+            say('Audio indisponible pour le moment. Le texte reste là.');
+          }
+          return '';
+        }
+        const blob = await res.blob();
+        if (!blob.size) { say('Audio vide, réessaie.'); return ''; }
+        audioUrl = URL.createObjectURL(blob);
+        objectUrls.push(audioUrl);
+        const isMp3 = (blob.type || '').indexOf('mpeg') !== -1;
+        dlName = isMp3 ? 'atlas-reply.mp3' : 'atlas-reply.wav';
+        dl.querySelector('span').textContent = isMp3 ? 'MP3' : 'WAV';
+        if (res.headers.get('X-TTS-Truncated') === '1') say('Audio : le début de la réponse seulement (réponse longue).');
+        audio = new Audio(audioUrl);
+        audio.addEventListener('ended', () => { state = 'idle'; paint(); activeReset = null; });
+        audio.addEventListener('error', () => { state = 'idle'; paint(); say('Lecture impossible sur cet appareil.'); });
+        return audioUrl;
+      }
+
+      speak.addEventListener('click', async () => {
+        if (state === 'loading') return;
+        if (state === 'playing') { if (audio) audio.pause(); state = 'idle'; paint(); activeReset = null; return; }
+        if (activeReset) { activeReset(); activeReset = null; }
+        state = 'loading'; paint();
+        try {
+          const u = await ensureAudio();
+          if (!u) { state = 'idle'; paint(); return; }
+          audio.currentTime = 0;
+          await audio.play();
+          state = 'playing'; paint();
+          activeReset = () => { try { if (audio) audio.pause(); } catch (e) {} state = 'idle'; paint(); };
+        } catch (e) {
+          state = 'idle'; paint();
+          say('Lecture impossible sur cet appareil.');
+        }
+      });
+
+      dl.addEventListener('click', async () => {
+        if (!audioUrl) {
+          dl.disabled = true;
+          let u = '';
+          try { u = await ensureAudio(); } catch (e) { u = ''; }
+          dl.disabled = false;
+          if (!u) return;
+        }
+        const a = document.createElement('a');
+        a.href = audioUrl;
+        a.download = dlName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
     } else {
       m.textContent = text;
     }
